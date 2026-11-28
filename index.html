@@ -2158,7 +2158,7 @@
                                         <button type="button" onclick="posterApp.setTheme('clean_yellow')" title="Amarelo Puro" class="w-5 h-5 rounded-full border-2 border-white/40 shadow cursor-pointer bg-[#F5EB4A]"></button>
                                     </div>
                                     <label class="inline-flex items-center gap-1 cursor-pointer text-[10px] font-semibold text-gray-400">
-                                        <input type="checkbox" id="poster-chk-margin" checked onchange="posterApp.syncFormToDoc()" class="w-3.5 h-3.5 accent-amber-500 rounded">
+                                        <input type="checkbox" id="poster-chk-margin" onchange="posterApp.syncFormToDoc()" class="w-3.5 h-3.5 accent-amber-500 rounded">
                                         <span>Margem Branca A4</span>
                                     </label>
                                 </div>
@@ -19994,16 +19994,16 @@ PERFEITA!</textarea>
                 const layers = [
                     {
                         id: 'el_header', role: 'header', label: 'Título Topo (3D)', visible: true,
-                        text: cfg.headerText, x: cx, y: Math.round(180 * scaleY), rotation: 0,
-                        fontFamily: '"Alfa Slab One", Georgia, serif', fontSize: isLand ? 115 : 148,
+                        text: cfg.headerText, x: cx, y: Math.round(152 * scaleY), rotation: 0,
+                        fontFamily: '"Alfa Slab One", Georgia, serif', fontSize: isLand ? 122 : 162,
                         color: baseTheme.headerColor, effect3d: true, effect3dColor: '#7A4B00',
                         strokeWidth: 0, strokeColor: '#000000', cartazSlant: false,
                         underlineStyle: 'none', strikeStyle: 'none', accentRays: false, bgPill: false, lineHeight: 1.0
                     },
                     {
                         id: 'el_logo', role: 'logo', label: 'Logo Rondon', visible: true,
-                        text: 'SUPERMERCADOS RONDON', x: cx, y: Math.round(315 * scaleY), rotation: 0,
-                        scale: isLand ? 0.85 : 1.05, color: baseTheme.logoColor
+                        text: 'SUPERMERCADOS RONDON', x: cx, y: Math.round(298 * scaleY), rotation: 0,
+                        scale: isLand ? 0.90 : 1.12, color: baseTheme.logoColor
                     },
                     {
                         id: 'el_badge', role: 'badge', label: 'Chamada / Selo', visible: cfg.showBadge,
@@ -20069,7 +20069,7 @@ PERFEITA!</textarea>
                     },
                     {
                         id: 'el_footer', role: 'footer', label: 'Rodapé', visible: cfg.showFooter,
-                        text: cfg.footerText, x: cx, y: Math.round((H - 82)), rotation: 0,
+                        text: cfg.footerText, x: cx, y: Math.round((H - 46)), rotation: 0,
                         fontFamily: '"Montserrat", Arial, sans-serif', fontSize: 24,
                         color: '#FFFFFF', effect3d: false, strokeWidth: 0, strokeColor: '#000000',
                         cartazSlant: false, underlineStyle: 'none', strikeStyle: 'none', accentRays: false, bgPill: false, lineHeight: 1.0
@@ -20085,7 +20085,7 @@ PERFEITA!</textarea>
                         headerBg: baseTheme.headerBg,
                         bodyBg: baseTheme.bodyBg,
                         footerBg: baseTheme.footerBg,
-                        hasWhiteMargin: true
+                        hasWhiteMargin: false
                     },
                     layers
                 };
@@ -20439,7 +20439,7 @@ PERFEITA!</textarea>
                 const elLogo = this.getLayerByRole('logo');
                 setChk('poster-chk-logo', elLogo?.visible);
 
-                setChk('poster-chk-margin', this.doc.theme.hasWhiteMargin !== false);
+                setChk('poster-chk-margin', !!this.doc.theme.hasWhiteMargin);
                 setVal('poster-color-header', this.doc.theme.headerBg || '#C8102E');
                 setVal('poster-color-body', this.doc.theme.bodyBg || '#F5EC4C');
                 setVal('poster-color-footer', this.doc.theme.footerBg || '#C8102E');
@@ -21055,7 +21055,7 @@ PERFEITA!</textarea>
             // ==========================================================
             drawPosterBackground(ctx, doc, W, H) {
                 const t = doc.theme || {};
-                const hasMargin = t.hasWhiteMargin !== false;
+                const hasMargin = !!t.hasWhiteMargin;
                 const mx = hasMargin ? Math.round(W * 0.048) : 0;
                 const my = hasMargin ? Math.round(H * 0.048) : 0;
                 const ix = mx, iy = my, iw = W - mx * 2, ih = H - my * 2;
@@ -21107,34 +21107,30 @@ PERFEITA!</textarea>
                 ctx.rotate((el.rotation || 0) * Math.PI / 180);
                 ctx.scale(scale, scale);
 
-                // Monograma estilizado "SR" à esquerda (idêntico à foto)
+                // Monograma oficial "SR" inclinado em blocos geométricos (idêntico à logo Rondon)
                 ctx.save();
-                ctx.translate(-148, -2);
-                ctx.strokeStyle = color;
+                ctx.translate(-148, 0);
+                ctx.rotate(-7.5 * Math.PI / 180);
                 ctx.fillStyle = color;
-                ctx.lineWidth = 9.5;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
 
-                // Arco superior "S/R" estilizado
-                ctx.beginPath();
-                ctx.moveTo(22, -26);
-                ctx.lineTo(-18, -26);
-                ctx.quadraticCurveTo(-30, -26, -30, -14);
-                ctx.lineTo(-30, -6);
-                ctx.quadraticCurveTo(-30, 4, -18, 4);
-                ctx.lineTo(14, 4);
-                ctx.quadraticCurveTo(24, 4, 24, 16);
-                ctx.lineTo(24, 26);
-                ctx.stroke();
+                // Peça 1: "S" superior contínuo até o lado direito da curva do R
+                ctx.fillRect(-26, -39, 52, 12); // barra superior
+                ctx.fillRect(-26, -39, 12, 35); // haste esquerda do S (para em y = -4)
+                ctx.fillRect(-26, -16, 52, 12); // barra central horizontal
+                ctx.fillRect(14, -16, 12, 34);  // lateral direita da barriga do R (até y = +18)
 
-                // Haste vertical e perna inferior esquerda do R
+                // Peça 2: Haste esquerda e travessa do R (com vão limpo de 4px abaixo do S)
+                ctx.fillRect(-26, 0, 12, 39);   // haste vertical esquerda do R
+                ctx.fillRect(-14, 6, 40, 12);   // barra inferior da barriga do R
+
+                // Peça 3: Perna diagonal destacada do R (com vão limpo de 3px abaixo da travessa)
                 ctx.beginPath();
-                ctx.moveTo(-30, 2);
-                ctx.lineTo(-30, 32);
-                ctx.moveTo(-28, 12);
-                ctx.lineTo(0, 32);
-                ctx.stroke();
+                ctx.moveTo(-7, 21);
+                ctx.lineTo(7, 21);
+                ctx.lineTo(27, 39);
+                ctx.lineTo(12, 39);
+                ctx.closePath();
+                ctx.fill();
                 ctx.restore();
 
                 // Textos à direita do monograma
@@ -21142,14 +21138,14 @@ PERFEITA!</textarea>
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'middle';
 
-                ctx.font = '800 18px "Montserrat", Arial, sans-serif';
+                ctx.font = '800 18.5px "Montserrat", Arial, sans-serif';
                 ctx.fillText('SUPERMERCADOS', -95, -26);
 
-                ctx.font = '900 48px "Montserrat", Arial, sans-serif';
+                ctx.font = '900 49px "Montserrat", Arial, sans-serif';
                 ctx.fillText('RONDON', -98, 6);
 
-                ctx.font = 'italic 400 20px "Pacifico", Georgia, serif';
-                ctx.fillText('Qualidade e Preço Bom!', -86, 36);
+                ctx.font = 'italic 400 20.5px "Pacifico", Georgia, serif';
+                ctx.fillText('Qualidade e Preço Bom!', -88, 37);
 
                 ctx.restore();
             }
@@ -21509,27 +21505,38 @@ PERFEITA!</textarea>
                 const dataUrl = this.exportCleanDataUrl(docObj);
                 const pageBreakClass = isSingle ? '' : 'poster-page-break';
                 const size = item.size || docObj.size || 'a4';
+                const isFullBleed = !(docObj.theme && docObj.theme.hasWhiteMargin);
 
                 if (size === 'a5') {
                     return `
-                        <div class="${pageBreakClass}" style="width: 100%; height: 100vh; background-color: #ffffff; padding: 6mm; margin: 0; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6mm; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box;">
-                            <img src="${dataUrl}" style="width: 48%; height: auto; max-height: 94vh; object-fit: contain; display: block;" />
-                            <img src="${dataUrl}" style="width: 48%; height: auto; max-height: 94vh; object-fit: contain; display: block;" />
+                        <div class="${pageBreakClass}" style="width: 100vw; height: 100vh; background-color: #ffffff; padding: ${isFullBleed ? '0' : '4mm'}; margin: 0; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 3mm; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box;">
+                            <img src="${dataUrl}" style="width: 49%; height: 100%; object-fit: contain; display: block;" />
+                            <img src="${dataUrl}" style="width: 49%; height: 100%; object-fit: contain; display: block;" />
                         </div>
                     `;
                 }
 
                 return `
-                    <div class="${pageBreakClass}" style="width: 100%; min-height: 100vh; background-color: #ffffff; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box;">
-                        <img src="${dataUrl}" style="width: 100%; height: auto; max-height: 100vh; object-fit: contain; margin: 0 auto; display: block;" />
+                    <div class="${pageBreakClass}" style="width: 100vw; height: 100vh; background-color: #ffffff; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; overflow: hidden;">
+                        <img src="${dataUrl}" style="width: 100%; height: 100%; object-fit: ${isFullBleed ? 'fill' : 'contain'}; margin: 0; display: block;" />
                     </div>
                 `;
             }
 
-            printCurrent() {
+            triggerPosterPrint(html, size = 'a4', onAfterPrint = null) {
                 const printArea = document.getElementById('poster-printable-area');
                 if (!printArea) return;
-                printArea.innerHTML = this.buildPrintableHtml({ doc: this.doc, size: this.currentSize }, true);
+
+                const orient = (size === 'a4_landscape' || size === 'a5') ? 'A4 landscape' : 'A4 portrait';
+                let pageStyle = document.getElementById('poster-print-page-style');
+                if (!pageStyle) {
+                    pageStyle = document.createElement('style');
+                    pageStyle.id = 'poster-print-page-style';
+                    document.head.appendChild(pageStyle);
+                }
+                pageStyle.textContent = `@media print { @page { size: ${orient}; margin: 0mm !important; } html, body { margin: 0 !important; padding: 0 !important; } }`;
+
+                printArea.innerHTML = html;
                 printArea.style.display = 'block';
 
                 setTimeout(() => {
@@ -21537,26 +21544,22 @@ PERFEITA!</textarea>
                     setTimeout(() => {
                         printArea.style.display = 'none';
                         printArea.innerHTML = '';
+                        if (pageStyle && pageStyle.parentNode) pageStyle.parentNode.removeChild(pageStyle);
+                        if (typeof onAfterPrint === 'function') onAfterPrint();
                     }, 1000);
-                }, 300);
+                }, 350);
+            }
+
+            printCurrent() {
+                const html = this.buildPrintableHtml({ doc: this.doc, size: this.currentSize }, true);
+                this.triggerPosterPrint(html, this.currentSize);
             }
 
             printPosterById(id) {
                 const item = this.posters.find(p => p.id === id);
                 if (!item) return;
-                const printArea = document.getElementById('poster-printable-area');
-                if (!printArea) return;
-
-                printArea.innerHTML = this.buildPrintableHtml(item, true);
-                printArea.style.display = 'block';
-
-                setTimeout(() => {
-                    window.print();
-                    setTimeout(() => {
-                        printArea.style.display = 'none';
-                        printArea.innerHTML = '';
-                    }, 1000);
-                }, 400);
+                const html = this.buildPrintableHtml(item, true);
+                this.triggerPosterPrint(html, item.size || 'a4');
             }
 
             printAllPending() {
@@ -21565,23 +21568,13 @@ PERFEITA!</textarea>
                     alert('Não há cartazes pendentes na fila de impressão.');
                     return;
                 }
-                const printArea = document.getElementById('poster-printable-area');
-                if (!printArea) return;
-
-                printArea.innerHTML = pending.map((item, idx) => this.buildPrintableHtml(item, idx === pending.length - 1)).join('');
-                printArea.style.display = 'block';
-
-                setTimeout(() => {
-                    window.print();
-                    setTimeout(() => {
-                        printArea.style.display = 'none';
-                        printArea.innerHTML = '';
-                        pending.forEach(p => p.status = 'printed');
-                        this.saveToStorage();
-                        this.renderQueue();
-                        this.renderHistory();
-                    }, 1000);
-                }, 500);
+                const html = pending.map((item, idx) => this.buildPrintableHtml(item, idx === pending.length - 1)).join('');
+                this.triggerPosterPrint(html, pending[0]?.size || 'a4', () => {
+                    pending.forEach(p => p.status = 'printed');
+                    this.saveToStorage();
+                    this.renderQueue();
+                    this.renderHistory();
+                });
             }
 
             saveToQueue() {
